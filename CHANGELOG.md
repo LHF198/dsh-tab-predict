@@ -1,11 +1,44 @@
 # Changelog
 
-All notable changes to dsh-prompt-optimizer are recorded here.
+All notable changes to dsh-tab-predict (formerly dsh-prompt-optimizer) are recorded here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this project
 adheres to [Semantic Versioning](https://semver.org/). See the
 [releases page][releases] for tagged versions.
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-22
+
+### Changed / Added
+
+- **Renamed package & repo** from `@joe0001/dsh-prompt-optimizer` to
+  `@joe0001/dsh-tab-predict` (`LHF198/dsh-tab-predict`), reflecting the pivot to
+  a Codex-style dual-layer Tab intent predictor and prompt autocomplete.
+- **Dual-layer Tab prediction**:
+  - **Empty composer (after turn end)**: automatically predicts one concise next
+    prompt from recent session context (`lib/context.js`: up to 5 turns, skips
+    thinking blocks, prioritizes compact tool error summaries, capped at 6000
+    chars).
+  - **While typing (L1, 0ms / 0 token)**: local prompt history prefix/recency
+    matcher (`localStorage`, up to 200 entries).
+  - **While typing (L2, debounced 550ms)**: fast AI continuation when L1 misses,
+    cancellable with `AbortController`.
+- **Host route `POST /api/tab-predict/predict`** (and renamed legacy optimizer
+  route to `/api/tab-predict/optimize`): loopback-only, supports optional
+  dedicated fast model config (`config.predict`), falls back to
+  `agentDefaultModel` while intentionally omitting `reasoningEffort`, and caps
+  `maxTokens: 160` (`timeoutMs: 12000`).
+- **Ghost Prediction Bar UI** in `conversation.input.dock`: displays source
+  badge (`本地` / `AI 续写` / `下一句`), prediction text, and `Tab` / `Esc`
+  hints. Safe IME-aware `Tab` interception skips popups and `/command`
+  prefixes. Legacy prompt optimizer remains reachable via `Alt+O` or the compact
+  sparkles icon.
+- **DSH `0.3.x` compatibility**: added `engines.dsh` and widened
+  `peerDependencies` (`@deepseek-ai/dsh-llm`, `react`) for `0.1.1-rc.2` –
+  `0.3.x`, and updated `dsh.client.inject` to `@deepseek-ai/dsh-client-locale`,
+  `@deepseek-ai/dsh-client-ui-slots`, and `@deepseek-ai/dsh-client-ui-conversation`.
+- **Tests**: added `test/predict.test.js` and updated `test/verify.js` (27 checks
+  + 16 unit tests).
 
 ## [0.2.2] - 2026-08-29
 
@@ -88,9 +121,10 @@ Initial release of the prompt-optimizer market package.
   `dsh.bundle`/`dsh.client` manifest, `README.md`, `MARKET.md`,
   Apache-2.0 `LICENSE`, `.gitignore`.
 
-[Unreleased]: https://github.com/LHF198/dsh-prompt-optimizer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.3.0
 [0.1.0]: https://github.com/LHF198/dsh-prompt-optimizer/releases/tag/v0.1.0
-[releases]: https://github.com/LHF198/dsh-prompt-optimizer/releases
+[releases]: https://github.com/LHF198/dsh-tab-predict/releases
 
 <!--
 The links above point at the `LHF198` owner; create the remote repo and tag the

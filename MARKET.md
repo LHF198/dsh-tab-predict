@@ -1,14 +1,12 @@
-# Market release notes — dsh-prompt-optimizer
+# Market release notes — dsh-tab-predict
 
 This package is intended for **community release** to npm and the
 **awesome-dsh-plugin** registry. Everything below follows the DSH plugin market
 conventions (see the `dshmarket` checker: `check.ts`, `compatibility.ts`,
 `verify.ts`).
 
-> **Status**: released — `@joe0001/dsh-prompt-optimizer@0.1.0` is published to
-> npm (public), with repository metadata at the `LHF198` owner. The
-> **awesome-dsh-plugin** entry below is ready to submit as a PR (pending that
-> registry's owner).
+> **Status**: preparing `0.3.0` release — `@joe0001/dsh-tab-predict` (pivoted
+> from `@joe0001/dsh-prompt-optimizer@0.2.2`), repository `LHF198/dsh-tab-predict`.
 
 ## Before publishing
 
@@ -46,18 +44,12 @@ Add an entry with the `RegistryPlugin` fields (name / owner / url / category /
 description / npm / stars / install / added). Example (owner still placeholder):
 
 ```yaml
-- name: dsh-prompt-optimizer
-  owner: LHF198
-  url: https://github.com/LHF198/dsh-prompt-optimizer
-  category: chat
-  description: >-
-    Improve the current chat draft before sending with the session's model and
-    a confirm-before-apply original/result comparison. Loopback-only, no
-    storage, no third-party calls.
-  npm: @joe0001/dsh-prompt-optimizer
-  stars: 0
-  install: @joe0001/dsh-prompt-optimizer
-  added: "2026-01-01"
+url: https://github.com/LHF198/dsh-tab-predict
+name: LHF198/dsh-tab-predict
+category: ui
+description:
+  en: 'Codex-style dual-layer Tab intent predictor and prompt autocomplete for DeepSeek Harness: zero-latency local history prefix completion, fast context-aware next-prompt and draft continuation (reasoningEffort omitted, optional dedicated model), Ghost Prediction Bar in the composer dock, plus Alt+O on-demand prompt optimization.'
+  zh: '面向 DeepSeek Harness 的 Codex 风格双层 Tab 意图预测与提示词补全：本地历史零延迟前缀补全，结合最近对话与工具错误摘要的快速下一句预测与输入续写（默认关闭思考、可配独立快模型），Dock 幽灵提示条安全 Tab 采纳，保留 Alt+O 按需优化。'
 ```
 
 ## Verified behavior (transcript summary)
