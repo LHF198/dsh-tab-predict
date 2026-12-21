@@ -8,5 +8,5 @@
 # override it, so a missing prefix is unfixable downstream and must be fixed
 # here, in the package itself.
 - insert:
-    - id: dsh-prompt-optimizer
-      name: '@joe0001/dsh-prompt-optimizer'
+    - id: dsh-tab-predict
+      name: '@joe0001/dsh-tab-predict'

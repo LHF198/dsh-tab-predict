@@ -306,7 +306,40 @@ function verifyFeatures() {
     /function undo\b/.test(clientSrc) && /lastAdopt/.test(clientSrc) &&
     /onClick:\s*start/.test(clientSrc);
   if (clientOk) ok("features:client-style-lang-undo-retry");
-  else fail("features:client-style-lang-undo-retry", "lib/client.js must carry style/language selects, send them in the request, add undo (lastAdopt) and a retry affordance");
+  else fail("features:client-style-lang-undo-retry", "lib/client.js must carry style/language state, send them in the request, add undo (lastAdopt) and a retry affordance");
+}
+
+// Codex-style dual-layer Tab predictor checks.
+function verifyPredict() {
+  const ctxPath = path.join(LIB, "context.js");
+  const predictTestPath = path.join(ROOT, "test", "predict.test.js");
+  const indexSrc = readFileSync(indexPath, "utf8");
+  const clientSrc = readFileSync(clientPath, "utf8");
+
+  if (!existsSync(ctxPath)) return fail("predict:context-module", "lib/context.js not found");
+  try { execFileSync(process.execPath, ["--check", ctxPath], { stdio: "pipe" }); ok("predict:context-module"); }
+  catch (e) { return fail("predict:context-module", "lib/context.js failed node --check: " + e.message); }
+
+  const hostOk = /\/api\/tab-predict\/predict/.test(indexSrc) &&
+    /from ['"]\.\/context\.js['"]/.test(indexSrc) &&
+    /PREDICT_MAX_TOKENS\s*=\s*160/.test(indexSrc);
+  check("predict:host-route", hostOk,
+    "lib/index.js must import lib/context.js, expose /api/tab-predict/predict, and cap PREDICT_MAX_TOKENS = 160");
+
+  const clientOk = /\/api\/tab-predict\/predict/.test(clientSrc) &&
+    /function matchLocalHistory\b/.test(clientSrc) &&
+    /function onKeyDown\b/.test(clientSrc) &&
+    /e\.isComposing/.test(clientSrc) &&
+    /removeEventListener\("keydown",\s*onKeyDown/.test(clientSrc);
+  check("predict:client-dual-layer", clientOk,
+    "lib/client.js must call /api/tab-predict/predict, include matchLocalHistory, safe IME-aware keydown handling, and cleanup");
+
+  try {
+    execFileSync(process.execPath, ["--test", predictTestPath], { stdio: "pipe" });
+    ok("predict:tests");
+  } catch (e) {
+    fail("predict:tests", "predict unit tests failed: " + (e.stdout || e.stderr || e.message));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -321,6 +354,7 @@ try { verifyStateMachine(); } catch (e) { fail("state-machine", e.message); }
 try { verifyHardened(); } catch (e) { fail("hardened-extras", e.message); }
 try { verifyAbort(); } catch (e) { fail("abort", e.message); }
 try { verifyFeatures(); } catch (e) { fail("features", e.message); }
+try { verifyPredict(); } catch (e) { fail("predict", e.message); }
 
 // ---------------------------------------------------------------------------
 for (const p of passes) console.log(`  \u2713 ${p}`);

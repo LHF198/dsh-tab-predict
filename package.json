@@ -1,15 +1,15 @@
 {
-  "name": "@joe0001/dsh-prompt-optimizer",
-  "version": "0.2.2",
-  "description": "Improve the current chat draft before sending: one click optimizes the draft with the session's current model and shows an original-vs-result comparison before you decide to adopt. 一键用当前模型优化聊天输入，采用前先对比原文与优化结果。",
+  "name": "@joe0001/dsh-tab-predict",
+  "version": "0.3.0",
+  "description": "Codex-style dual-layer Tab intent predictor & prompt autocomplete for DSH (local 0ms history + fast context-aware AI prediction, with Alt+O on-demand optimizer). Codex 风格双层 Tab 意图预测与提示词补全（本地零延迟历史 + 上下文快模型预测，保留 Alt+O 按需优化）。",
   "author": "",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LHF198/dsh-prompt-optimizer.git"
+    "url": "git+https://github.com/LHF198/dsh-tab-predict.git"
   },
-  "homepage": "https://github.com/LHF198/dsh-prompt-optimizer",
+  "homepage": "https://github.com/LHF198/dsh-tab-predict",
   "bugs": {
-    "url": "https://github.com/LHF198/dsh-prompt-optimizer/issues"
+    "url": "https://github.com/LHF198/dsh-tab-predict/issues"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -38,7 +38,8 @@
     },
     "client": {
       "inject": [
-        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-conversation"
       ],
       "platform": "web"
@@ -49,21 +50,28 @@
     "dsh",
     "cordis",
     "plugin",
+    "tab-predict",
+    "autocomplete",
+    "intent-prediction",
+    "codex",
     "prompt",
-    "optimize",
     "prompt-optimizer",
     "ui"
   ],
   "scripts": {
-    "lint": "node --check lib/index.js && node --check lib/client.js",
-    "build": "node --check lib/index.js && node --check lib/client.js && node -e \"if(!require('fs').existsSync('lib/client.js'))process.exit(1)\"",
-    "test": "node test/verify.js && node --test test/abort.test.js"
+    "lint": "node --check lib/index.js && node --check lib/context.js && node --check lib/client.js",
+    "build": "node --check lib/index.js && node --check lib/context.js && node --check lib/client.js && node -e \"if(!require('fs').existsSync('lib/client.js'))process.exit(1)\"",
+    "test": "node test/verify.js && node --test test/abort.test.js test/predict.test.js"
   },
   "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0"
+  },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-llm": "^0.1.1-rc.2",
-    "react": "^18.3.1"
+    "@deepseek-ai/dsh-llm": ">=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0",
+    "react": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
