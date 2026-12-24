@@ -1,24 +1,26 @@
 /**
- * dsh-prompt-optimizer — quality gate (test/verify.js)
+ * dsh-tab-predict — quality gate (test/verify.js)
  *
  * Read-only structural + regression verification, meant to run from a clean
  * checkout with `node test/verify.js` (no extra framework, Node builtins only).
  *
- * Verifies, in strict mode (ESM is always strict):
+ * Verifies:
  *   1. package.json structure   — no `dependencies`; peerDeps are cordis /
  *      dsh-llm / react; `files` ships lib/ + cordis.patch.yml; `exports` correct.
  *   2. syntax                   — `node --check` on lib/index.js & lib/client.js.
  *   3. client bundle constraints— no top-level `import`, no JSX.
- *   4. slot seats               — the three seats are registered.
+ *   4. slot seats               — the two minimal seats are registered.
  *   5. CSS theme vars           — every `var(--x)` is a legal `--dsw-alias-*`
  *                                 token (checked against the runtime whitelist).
- *   6. state machine            — functional tick (setTick(t=>t+1)); 90s timeout
+ *   6. state machine            — functional tick (setTick(t=>t+1)); 12s timeout
  *                                 guard; per-session + generation guard; a
  *                                 cancellable/clearable marker for the request.
  *   7. hardened extras          — each seat's component is actually defined; the
- *                                 error boundary is an ANCESTOR of the component
- *                                 (rendered as a child element, not invoked
- *                                 eagerly via render(p)).
+ *                                 error boundary is an ANCESTOR of the component.
+ *   8. abort & pure predict     — lib/abort.js + PREDICT_MAX_TOKENS = 160, no
+ *                                 legacy optimize/local-history paths, safe
+ *                                 IME-aware keydown handling + cleanup, and
+ *                                 unit tests pass.
  *
  * Any failure prints the specific reason and this script exits non-zero.
  */
@@ -32,7 +34,6 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url))); // proj
 const LIB = path.join(ROOT, "lib");
 const clientPath = path.join(LIB, "client.js");
 const indexPath = path.join(LIB, "index.js");
-const pkgPath = path.join(ROOT, "package.json");
 
 // ---------------------------------------------------------------------------
 // Theme alias whitelist (union of `--dsw-alias-*` tokens actually defined in the
@@ -77,7 +78,7 @@ const ALIAS_WHITELIST = new Set([
   "dsw-alias-toast-bg", "dsw-alias-tooltip-bg",
 ]);
 
-const SLOT_SEATS = ["conversation.input.right", "conversation.input.dock", "conversation.session.header.actions"];
+const SLOT_SEATS = ["conversation.input.right", "conversation.input.dock"];
 
 const failures = [];
 const passes = [];
@@ -148,11 +149,9 @@ function verifySyntax() {
 // ---- 3. client bundle constraints (no import / no JSX) ----------------------
 function verifyBundle() {
   const src = read("lib/client.js");
-  // Top-level / static import statement, dynamic import(), or import.meta.
   const hasImport = /\bimport\s*[({"']|\bimport\.meta\b|^\s*import\s/m.test(src);
   check("bundle:no-import", !hasImport, "client bundle must not contain `import` statements (hand-built loader uses require)");
 
-  // JSX heuristic: a `return` (or plain `=`) followed by an element start `<Tag`.
   const hasJSX = /\breturn\b[^{;]*<\s*[A-Za-z][A-Za-z0-9.]*|\btree\s*=\s*<\s*[A-Za-z]/m.test(src);
   check("bundle:no-jsx", !hasJSX, "client bundle must not contain JSX (use React.createElement)");
 }
@@ -161,14 +160,15 @@ function verifyBundle() {
 function verifySlots() {
   const src = read("lib/client.js");
   const missing = SLOT_SEATS.filter((s) => !src.includes(s));
-  check("slots:seats", missing.length === 0,
-    `must register seats ${SLOT_SEATS.join(", ")}; missing: ${missing.join(", ") || "none"}`);
+  const hasHeader = src.includes("conversation.session.header.actions");
+  check("slots:seats", missing.length === 0 && !hasHeader,
+    `must register only ${SLOT_SEATS.join(", ")}; missing: ${missing.join(", ") || "none"}, headerPresent=${hasHeader}`);
 }
 
 // ---- 5. CSS theme variables -------------------------------------------------
 function verifyCssVars() {
   const src = read("lib/client.js");
-  const refs = new Set(); // bare var names referenced, e.g. dsw-alias-border-l1
+  const refs = new Set();
   const re = /var\(\s*(--([a-zA-Z0-9-]+))/g;
   let m;
   while ((m = re.exec(src))) refs.add(m[2]);
@@ -185,42 +185,37 @@ function verifyCssVars() {
 function verifyStateMachine() {
   const src = read("lib/client.js");
 
-  // Functional tick (setTick(t=>t+1)) in listen() — guards against setState bail-out.
   const hasFunctionalTick = /function\s*\(tick\)\s*\{\s*return\s*tick\s*\+\s*1\s*;?\s*\}/.test(src) ||
     /t\s*=>\s*t\s*\+\s*1\b/.test(src);
   const hasUsesState = /\buseState\s*\(\s*0\s*\)/.test(src);
-  const hasBareRedraw = /\bredraw\s*\(\s*\)\s*;?/.test(src); // the old bail-out bug
+  const hasBareRedraw = /\bredraw\s*\(\s*\)\s*;?/.test(src);
   check("state:functional-tick", hasFunctionalTick && hasUsesState && !hasBareRedraw,
-    "listen() must use a functional tick setTick(t=>t+1) (found useState(0)=" + hasUsesState +
-    ", functionalTick=" + hasFunctionalTick + ", bare redraw()=" + hasBareRedraw + ") to avoid setState bail-out");
+    "listen() must use a functional tick setTick(t=>t+1) to avoid setState bail-out");
 
-  // 90s timeout guard.
-  const hasTimoutConst = /TIMEOUT_MS\s*=\s*90000\b/.test(src);
-  const hasTimerUse = /ctx\.timer\.timeout\s*\(\s*function[\s\S]*?TIMEOUT_MS\s*\)/.test(src);
-  check("state:90s-timeout", hasTimoutConst && hasTimerUse,
-    "a 90s timeout must guard the request (TIMEOUT_MS=90000 bound to ctx.timer.timeout)");
+  const hasTimeoutConst = /PREDICT_TIMEOUT_MS\s*=\s*12000\b/.test(src);
+  const hasDelayTimer = /ctx\.timer\.timeout\s*\(/.test(src);
+  check("state:predict-timeout", hasTimeoutConst && hasDelayTimer,
+    "PREDICT_TIMEOUT_MS=12000 and ctx.timer.timeout must be present");
 
-  // Generation counter + stale-result guard + per-session reset.
   const hasGenCounter = /state\.request\b/.test(src);
-  const hasStaleGuard = /\bn\s*!==\s*state\.request\b/.test(src);
-  const hasSessionReset = /\bsid\s*!==\s*state\.sessionId\b/.test(src) || /sessionId\s*!==\s*state\.sessionId/.test(src);
+  const hasStaleGuard = /\breqId\s*!==\s*state\.request\b/.test(src);
+  const hasSessionReset = /\bsid\s*!==\s*state\.sessionId\b/.test(src);
   check("state:generation-guard", hasGenCounter && hasStaleGuard,
-    "requests must carry a generation counter and drop late responses (state.request + `n !== state.request`)");
+    "requests must carry a generation counter and drop late responses (state.request + reqId !== state.request)");
   check("state:session-reset", hasSessionReset,
-    "switching sessions must reset transient state (detect sessionId change in syncFrom)");
+    "switching sessions must reset transient state (detect sid !== state.sessionId in syncFrom)");
 
-  // Cancellable / clearable request marker (a disposer that clears the in-flight timeout).
-  const hasTimerDisposer = /state\.timerDisposer\b/.test(src);
-  const hasClearTimer = /function\s*clearTimer\s*\(/.test(src);
-  check("state:cancellable", hasTimerDisposer && hasClearTimer,
-    "the request must carry a clearable/cancellable marker (state.timerDisposer + clearTimer)");
+  const hasClearables = /state\.delayDisposer\b/.test(src) &&
+    /function\s+clearDelay\s*\(/.test(src) &&
+    /function\s+abortCtrl\s*\(/.test(src);
+  check("state:cancellable", hasClearables,
+    "the request must carry clearable delay/abort markers (state.delayDisposer + clearDelay + abortCtrl)");
 }
 
 // ---- 7. hardened extras ------------------------------------------------------
 function verifyHardened() {
   const src = read("lib/client.js");
 
-  // (a) Each seat's guarded component must be defined as a function.
   const regs = [...src.matchAll(/guarded\(\s*([A-Za-z_$][\w$]*)\s*,/g)];
   if (regs.length === 0) {
     fail("extra:components-defined", "no guarded(<Component>, ...) registrations found");
@@ -228,24 +223,18 @@ function verifyHardened() {
     const undefinedComps = [];
     for (const r of regs) {
       const name = r[1];
-      if (name === "render") continue; // `guarded(render, fallback)` is the helper's definition, not a seat registration
+      if (name === "render") continue;
       if (!new RegExp(`function\\s+${name}\\s*\\(`).test(src)) undefinedComps.push(name);
     }
     check("extra:components-defined", undefinedComps.length === 0,
       `each registered component must be defined; undefined: ${undefinedComps.join(", ") || "none"}`);
   }
 
-  // (b) Error boundary must be an ANCESTOR of the guarded component: the component
-  //     is rendered as a child element createElement(render, p), NOT invoked eagerly
-  //     as render(p) (which mis-attributes its hooks and puts the boundary below the
-  //     throwing component, so it cannot catch the error).
   const antiPattern = /createElement\(\s*ErrBoundary\s*,\s*\{[^}]*\}\s*,\s*render\(\s*p\s*\)\s*\)/.test(src);
   const correctPattern = /createElement\(\s*render\s*,\s*p\s*\)/.test(src);
   if (antiPattern) {
     fail("extra:boundary-ancestor",
-      "error boundary is NOT an ancestor of the guarded component: guarded() invokes render(p) eagerly, " +
-      "so the boundary cannot catch the component's render errors and its hooks are attributed to the wrapper. " +
-      "Render the component as a child element: return createElement(ErrBoundary, {fallback}, createElement(render, p));");
+      "error boundary is NOT an ancestor of the guarded component: guarded() invokes render(p) eagerly");
   } else if (correctPattern) {
     ok("extra:boundary-ancestor");
   } else {
@@ -254,62 +243,39 @@ function verifyHardened() {
   }
 }
 
-// AbortController enhancement checks.
+// ---- 8. AbortController checks ----------------------------------------------
 function verifyAbort() {
   const abortPath = path.join(LIB, "abort.js");
   const abortTestPath = path.join(ROOT, "test", "abort.test.js");
   const indexSrc = readFileSync(indexPath, "utf8");
   const clientSrc = readFileSync(clientPath, "utf8");
 
-  // 1) Module present + parses.
   if (!existsSync(abortPath)) return fail("abort:module", "lib/abort.js not found");
-  try { execFileSync("node", ["--check", abortPath], { stdio: "pipe" }); ok("abort:module exists"); }
+  try { execFileSync(process.execPath, ["--check", abortPath], { stdio: "pipe" }); ok("abort:module exists"); }
   catch (e) { return fail("abort:module", "lib/abort.js failed node --check: " + e.message); }
 
-  // 2) Host integrates the controller: imports it, wires opts.signal, and uses maxTokens 4096.
-  if (/from ['"]\.\/abort\.js['"]/.test(indexSrc) && /opts\.signal\s*=/.test(indexSrc) && /maxTokens:\s*4096/.test(indexSrc)) {
+  if (/from ['"]\.\/abort\.js['"]/.test(indexSrc) && /opts\.signal\s*=/.test(indexSrc) && /PREDICT_MAX_TOKENS\s*=\s*160/.test(indexSrc)) {
     ok("abort:host-signal");
   } else {
     fail("abort:host-signal",
-      "lib/index.js must import lib/abort.js, set opts.signal (llm.stream), and use maxTokens: 4096");
+      "lib/index.js must import lib/abort.js, set opts.signal, and cap PREDICT_MAX_TOKENS = 160");
   }
 
-  // 3) Client inline abort: real AbortController + reqOpts.signal + abortCtrl cleanup.
   if (/new AbortController\b/.test(clientSrc) && /reqOpts\.signal\s*=/.test(clientSrc) && /function abortCtrl\b/.test(clientSrc)) {
     ok("abort:client-inline");
   } else {
     fail("abort:client-inline", "lib/client.js must inline AbortController, wire reqOpts.signal, and define abortCtrl()");
   }
 
-  // 4) Unit tests pass (fake timers).
   try {
-    execFileSync("node", ["--test", abortTestPath], { stdio: "pipe" });
+    execFileSync(process.execPath, ["--test", abortTestPath], { stdio: "pipe" });
     ok("abort:tests");
   } catch (e) {
     fail("abort:tests", "abort unit tests failed: " + (e.stdout || e.message));
   }
 }
 
-// Competitor-informed feature checks (style / language / undo / retry / host buildSystem).
-function verifyFeatures() {
-  const indexSrc = readFileSync(indexPath, "utf8");
-  const clientSrc = readFileSync(clientPath, "utf8");
-
-  const hostOk = /function buildSystem\b/.test(indexSrc) &&
-    /STYLE_HINTS\s*=/.test(indexSrc) && /LANG_HINTS\s*=/.test(indexSrc) &&
-    /system:\s*buildSystem\(style,\s*language\)/.test(indexSrc);
-  if (hostOk) ok("features:host-style-language");
-  else fail("features:host-style-language", "lib/index.js must define buildSystem (STYLE_HINTS/LANG_HINTS) and use it for opts.system");
-
-  const clientOk = /style:\s*"general"/.test(clientSrc) && /language:\s*"auto"/.test(clientSrc) &&
-    /style:\s*state\.style,\s*language:\s*state\.language/.test(clientSrc) &&
-    /function undo\b/.test(clientSrc) && /lastAdopt/.test(clientSrc) &&
-    /onClick:\s*start/.test(clientSrc);
-  if (clientOk) ok("features:client-style-lang-undo-retry");
-  else fail("features:client-style-lang-undo-retry", "lib/client.js must carry style/language state, send them in the request, add undo (lastAdopt) and a retry affordance");
-}
-
-// Codex-style dual-layer Tab predictor checks.
+// ---- 9. Pure Codex-style post-turn predictor checks -------------------------
 function verifyPredict() {
   const ctxPath = path.join(LIB, "context.js");
   const predictTestPath = path.join(ROOT, "test", "predict.test.js");
@@ -321,18 +287,20 @@ function verifyPredict() {
   catch (e) { return fail("predict:context-module", "lib/context.js failed node --check: " + e.message); }
 
   const hostOk = /\/api\/tab-predict\/predict/.test(indexSrc) &&
+    !/\/api\/tab-predict\/optimize/.test(indexSrc) &&
     /from ['"]\.\/context\.js['"]/.test(indexSrc) &&
     /PREDICT_MAX_TOKENS\s*=\s*160/.test(indexSrc);
-  check("predict:host-route", hostOk,
-    "lib/index.js must import lib/context.js, expose /api/tab-predict/predict, and cap PREDICT_MAX_TOKENS = 160");
+  check("predict:host-pure-route", hostOk,
+    "lib/index.js must import lib/context.js, expose only /api/tab-predict/predict, omit /api/tab-predict/optimize, and cap PREDICT_MAX_TOKENS = 160");
 
   const clientOk = /\/api\/tab-predict\/predict/.test(clientSrc) &&
-    /function matchLocalHistory\b/.test(clientSrc) &&
+    !/\/api\/tab-predict\/optimize/.test(clientSrc) &&
+    !/matchLocalHistory/.test(clientSrc) &&
     /function onKeyDown\b/.test(clientSrc) &&
     /e\.isComposing/.test(clientSrc) &&
     /removeEventListener\("keydown",\s*onKeyDown/.test(clientSrc);
-  check("predict:client-dual-layer", clientOk,
-    "lib/client.js must call /api/tab-predict/predict, include matchLocalHistory, safe IME-aware keydown handling, and cleanup");
+  check("predict:client-pure-codex", clientOk,
+    "lib/client.js must call /api/tab-predict/predict, omit optimize and matchLocalHistory, and keep safe IME-aware keydown handling + cleanup");
 
   try {
     execFileSync(process.execPath, ["--test", predictTestPath], { stdio: "pipe" });
@@ -353,7 +321,6 @@ try { verifyCssVars(); } catch (e) { fail("css", e.message); }
 try { verifyStateMachine(); } catch (e) { fail("state-machine", e.message); }
 try { verifyHardened(); } catch (e) { fail("hardened-extras", e.message); }
 try { verifyAbort(); } catch (e) { fail("abort", e.message); }
-try { verifyFeatures(); } catch (e) { fail("features", e.message); }
 try { verifyPredict(); } catch (e) { fail("predict", e.message); }
 
 // ---------------------------------------------------------------------------

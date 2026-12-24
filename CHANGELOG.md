@@ -7,6 +7,33 @@ adheres to [Semantic Versioning](https://semver.org/). See the
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### Changed
+
+- **Pure Codex-style post-turn prediction**: converged the plugin to trigger
+  only after an agent turn finishes (`running: true → false`) when the
+  composer is empty, ignoring already-idle session switches and cancelling
+  immediately when the user types or starts a new turn.
+- **Silent JSON skipping & concise output**: `POST /api/tab-predict/predict`
+  now asks the model for `{"suggestion": string | null}` with
+  `maxTokens: 160` (`timeoutMs: 12000`), returning `{ ok: true, text: null }`
+  when the conversation has concluded or no clear follow-up exists. Keeps
+  plain-text fallback and sentence-boundary trimming (`300` chars cap).
+- **Minimal UI**: `conversation.input.dock` shows the prediction bar quietly
+  only when ready (no loading spinner, no source badge), with clickable text
+  and compact `Tab` / `Esc` buttons; `conversation.input.right` keeps only the
+  single `Tab` toggle pill.
+
+### Removed
+
+- Legacy on-demand prompt optimizer (`/api/tab-predict/optimize`, `Alt+O`,
+  dual-column comparison dock, style/language hints, and undo/retry/cancel
+  controls).
+- While-typing L1 local history prefix matcher (`localStorage` history) and
+  L2 debounced AI continuation (`continue` mode).
+- `conversation.session.header.actions` button slot.
+
 ## [0.3.0] - 2026-12-22
 
 ### Changed / Added
@@ -121,7 +148,8 @@ Initial release of the prompt-optimizer market package.
   `dsh.bundle`/`dsh.client` manifest, `README.md`, `MARKET.md`,
   Apache-2.0 `LICENSE`, `.gitignore`.
 
-[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.0
 [0.3.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.3.0
 [0.1.0]: https://github.com/LHF198/dsh-prompt-optimizer/releases/tag/v0.1.0
 [releases]: https://github.com/LHF198/dsh-tab-predict/releases

@@ -1,5 +1,5 @@
 /**
- * Unit tests for lib/context.js and host /api/prompt-optimizer/predict route.
+ * Unit tests for lib/context.js and host /api/tab-predict/predict route.
  * Uses node:test + node:assert/strict (no external framework).
  * Run: node --test test/predict.test.js
  */
@@ -107,26 +107,42 @@ test('extractRecentContext caps total length when turns exceed maxChars', () => 
   assert.ok(out.includes('msg-11'))
 })
 
-test('cleanPrediction strips outer quotes and code fences', () => {
-  assert.equal(cleanPrediction('"运行 npm test 验证"', 'next'), '运行 npm test 验证')
-  assert.equal(cleanPrediction('「继续重构 client.js」', 'next'), '继续重构 client.js')
-  assert.equal(cleanPrediction('```\n帮我补充单元测试\n```', 'next'), '帮我补充单元测试')
-  assert.equal(cleanPrediction('   ', 'next'), null)
+test('cleanPrediction parses JSON suggestion and supports silent skip via null', () => {
+  assert.equal(cleanPrediction('{"suggestion": "运行 npm test 验证"}'), '运行 npm test 验证')
+  assert.equal(cleanPrediction('```json\n{"suggestion": "提交当前修改并推送"}\n```'), '提交当前修改并推送')
+  assert.equal(cleanPrediction('{"suggestion": null}'), null)
+  assert.equal(cleanPrediction('{"suggestion": "   "}'), null)
+  assert.equal(cleanPrediction('```json\n{"suggestion": null}\n```'), null)
 })
 
-test('cleanPrediction deduplicates echoed draft prefix in continue mode', () => {
-  assert.equal(cleanPrediction('帮我写一个单元测试覆盖边界情况', 'continue', '帮我写一个'), '单元测试覆盖边界情况')
-  assert.equal(cleanPrediction('单元测试覆盖边界情况', 'continue', '帮我写一个'), '单元测试覆盖边界情况')
-  assert.equal(cleanPrediction('帮我写一个', 'continue', '帮我写一个'), null)
+test('cleanPrediction treats literal null as silent skip and falls back cleanly for plain text', () => {
+  assert.equal(cleanPrediction('null'), null)
+  assert.equal(cleanPrediction('"NULL"'), null)
+  assert.equal(cleanPrediction('"运行 npm test 验证"'), '运行 npm test 验证')
+  assert.equal(cleanPrediction('「继续重构 client.js」'), '继续重构 client.js')
+  assert.equal(cleanPrediction('```\n帮我补充单元测试\n```'), '帮我补充单元测试')
+  assert.equal(cleanPrediction('   '), null)
 })
 
-test('predict route rejects non-loopback (403) and non-POST (405)', async () => {
+test('cleanPrediction trims truncated output or >300 chars at sentence boundary', () => {
+  const cutOff = '请帮我重构登录模块并补充完整的单元测试。另外把错误提示改成中文，再检查一下所有边界'
+  assert.equal(cleanPrediction(cutOff, { truncated: true }), '请帮我重构登录模块并补充完整的单元测试。')
+
+  const longText = '第一句说明整体目标与边界，确保改动最小且可验证。'.repeat(18)
+  assert.ok(longText.length > 300)
+  const trimmed = cleanPrediction(longText)
+  assert.ok(trimmed !== null && trimmed.length <= 300)
+  assert.ok(trimmed.endsWith('。'))
+})
+
+test('host registers only /api/tab-predict/predict and enforces loopback + POST', async () => {
   const routes = mountHost({})
+  assert.equal(routes.has('/api/tab-predict/optimize'), false)
   const handler = routes.get('/api/tab-predict/predict')
   assert.equal(typeof handler, 'function')
 
   const res403 = mockRes()
-  await handler(mockReq('POST', { mode: 'next' }, { socket: { remoteAddress: '10.0.0.2' }, headers: { host: '127.0.0.1:3000' } }), res403)
+  await handler(mockReq('POST', { sessionId: 's1' }, { socket: { remoteAddress: '10.0.0.2' }, headers: { host: '127.0.0.1:3000' } }), res403)
   assert.equal(res403.statusCode, 403)
 
   const res405 = mockRes()
@@ -134,7 +150,7 @@ test('predict route rejects non-loopback (403) and non-POST (405)', async () => 
   assert.equal(res405.statusCode, 405)
 })
 
-test('predict route uses dedicated fast model config and omits reasoningEffort', async () => {
+test('predict route uses dedicated fast model, omits reasoningEffort, caps maxTokens=160, and parses JSON', async () => {
   let seenOpts = null
   const routes = mountHost(
     {
@@ -150,7 +166,7 @@ test('predict route uses dedicated fast model config and omits reasoningEffort',
       llm: {
         async *stream(opts) {
           seenOpts = opts
-          yield { type: 'text-delta', text: '运行测试并检查结果' }
+          yield { type: 'text-delta', text: '{"suggestion": "运行测试并检查结果"}' }
           yield { type: 'finish', reason: { kind: 'stop' } }
         },
       },
@@ -159,42 +175,40 @@ test('predict route uses dedicated fast model config and omits reasoningEffort',
   )
 
   const res = mockRes()
-  await routes.get('/api/tab-predict/predict')(mockReq('POST', { sessionId: 's1', mode: 'next' }), res)
+  await routes.get('/api/tab-predict/predict')(mockReq('POST', { sessionId: 's1' }), res)
   assert.equal(res.statusCode, 200)
-  assert.deepEqual(res.json(), { ok: true, mode: 'next', text: '运行测试并检查结果', suffix: '运行测试并检查结果' })
+  assert.deepEqual(res.json(), { ok: true, text: '运行测试并检查结果' })
   assert.equal(seenOpts.provider, 'fast-provider')
   assert.equal(seenOpts.model, 'mini-chat')
   assert.equal(seenOpts.maxTokens, 160)
   assert.equal('reasoningEffort' in seenOpts, false)
 })
 
-test('predict route falls back to agentDefaultModel without reasoningEffort and strips draft prefix in continue mode', async () => {
+test('predict route returns ok:true,text:null for silent skip and falls back to agentDefaultModel', async () => {
   let seenOpts = null
   const routes = mountHost({
+    sessions: {
+      get: () => makeSession([
+        { data: { message: { role: 'user', content: [{ type: 'text', text: '谢谢，搞定了' }] } } },
+        { data: { message: { role: 'assistant', content: [{ type: 'text', text: '不客气，随时找我。' }] } } },
+      ]),
+    },
     agentDefaultModel: {
       currentSelection: () => ({ provider: 'deepseek', model: 'deepseek-reasoner', reasoningEffort: 'high' }),
     },
     llm: {
       async *stream(opts) {
         seenOpts = opts
-        yield { type: 'text-delta', text: '请帮我写一段简短的变更总结' }
+        yield { type: 'text-delta', text: '{"suggestion": null}' }
         yield { type: 'finish', reason: { kind: 'stop' } }
       },
     },
   })
 
   const res = mockRes()
-  await routes.get('/api/tab-predict/predict')(
-    mockReq('POST', { sessionId: '', mode: 'continue', draft: '请帮我写一段' }),
-    res
-  )
+  await routes.get('/api/tab-predict/predict')(mockReq('POST', { sessionId: 's1' }), res)
   assert.equal(res.statusCode, 200)
-  assert.deepEqual(res.json(), {
-    ok: true,
-    mode: 'continue',
-    text: '请帮我写一段简短的变更总结',
-    suffix: '简短的变更总结',
-  })
+  assert.deepEqual(res.json(), { ok: true, text: null })
   assert.equal(seenOpts.provider, 'deepseek')
   assert.equal(seenOpts.model, 'deepseek-reasoner')
   assert.equal(seenOpts.maxTokens, 160)

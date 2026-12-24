@@ -1,5 +1,5 @@
 /**
- * dsh-prompt-optimizer — type declarations for the host entry.
+ * dsh-tab-predict — type declarations for the host entry.
  * The browser half is a module-loader bundle (lib/client.js) with no
  * exported types.
  */

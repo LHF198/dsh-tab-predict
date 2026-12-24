@@ -1,7 +1,7 @@
 {
   "name": "@joe0001/dsh-tab-predict",
-  "version": "0.3.0",
-  "description": "Codex-style dual-layer Tab intent predictor & prompt autocomplete for DSH (local 0ms history + fast context-aware AI prediction, with Alt+O on-demand optimizer). Codex 风格双层 Tab 意图预测与提示词补全（本地零延迟历史 + 上下文快模型预测，保留 Alt+O 按需优化）。",
+  "version": "0.4.0",
+  "description": "Minimal Codex-style post-turn next-prompt Tab predictor for DSH (silent JSON suggestion, fast model routing, zero typing noise). 面向 DSH 的极简 Codex 风格回合后下一句 Tab 预测插件（低侵入静默展示、支持跳过、默认关闭思考、可配独立快模型）。",
   "author": "",
   "repository": {
     "type": "git",
@@ -51,11 +51,9 @@
     "cordis",
     "plugin",
     "tab-predict",
-    "autocomplete",
     "intent-prediction",
     "codex",
     "prompt",
-    "prompt-optimizer",
     "ui"
   ],
   "scripts": {

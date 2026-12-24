@@ -1,27 +1,30 @@
 # dsh-tab-predict
 
-Codex-style **dual-layer Tab intent predictor & prompt autocomplete** for DeepSeek Harness (DSH), with an on-demand `Alt+O` prompt optimizer retained as a secondary action.
+Minimal Codex-style **post-turn next-prompt Tab predictor** for DeepSeek Harness (DSH).
 
-面向 DeepSeek Harness (DSH) 的 **Codex 风格双层 Tab 意图预测与提示词补全** 插件，同时保留 `Alt+O` 按需提示词优化作为辅助功能。
+面向 DeepSeek Harness (DSH) 的极简 **Codex 风格回合后下一句 Tab 预测** 插件。
 
-> 前身：`@joe0001/dsh-prompt-optimizer`（v0.2.2）。自 `0.3.0` 起重构并更名为 `@joe0001/dsh-tab-predict`。
+> 前身：`@joe0001/dsh-prompt-optimizer`（v0.2.2）。现已移除提示词优化与打字续写，聚焦于低侵入的回合后下一句预测。
 
 ## Features
 
-- **Dual-layer prediction (L1 + L2)**:
-  - **Empty composer (after turn end)**: automatically predicts one concise next prompt based on recent conversation turns (up to 5 turns, thinking blocks skipped, compact error-first tool summaries, capped at 6000 chars).
-  - **While typing (L1, 0ms / 0 token)**: prefix & recency matcher over your local prompt history (`localStorage`, up to 200 entries), auto-recorded when you submit.
-  - **While typing (L2, debounced 550ms)**: fast LLM continuation when L1 misses, with real `AbortController` cancellation on newer keystrokes or client disconnect.
+- **Post-turn next-prompt prediction only (Codex style)**:
+  - Triggers automatically only when an agent turn finishes (`running: true → false`) and the composer is empty.
+  - Reads recent conversation turns via `sessions` (up to 5 turns, thinking blocks skipped, compact error-first tool summaries, capped at 6000 chars).
+  - Never triggers while switching to an already-idle session, and immediately cancels/clears when you start typing or start a new turn.
+- **Silent skipping & concise output**:
+  - Asks the model for strict JSON `{"suggestion": string | null}` with `maxTokens: 160` (`timeoutMs: 12000`).
+  - Returns `{ ok: true, text: null }` and stays hidden when the conversation has concluded or no clear follow-up exists.
+  - Falls back safely to plain-text sanitization and sentence-boundary trimming if a model emits non-JSON or hits `maxTokens`.
 - **Fast model routing (low latency & cost)**:
   - Optionally configure a dedicated fast model under `config.predict`.
-  - Falls back to the session's current `agentDefaultModel` while intentionally **omitting `reasoningEffort`** and capping `maxTokens: 160` (`timeoutMs: 12000`).
-- **Official slot UI & safe keyboard handling**:
-  - Ghost Prediction Bar mounted in `conversation.input.dock` (zero DOM hacking on `DraftEditor`), showing source badge (`本地` / `AI 续写` / `下一句`), suggestion text, and `Tab` / `Esc` hints.
-  - Compact `Tab` toggle pill + optimize/undo/retry icons in `conversation.input.right`.
-  - Session header action (`conversation.session.header.actions`): empty draft predicts next prompt; non-empty draft runs optimize.
-  - Safe `Tab` interception: only inside `[data-composer-card]`, skipped during IME composition (`isComposing` / `keyCode === 229`), when a popup `[role="listbox"]` is open, or for `/command` prefixes.
-- **Legacy prompt optimizer preserved**: press `Alt+O` or click the sparkles icon to run `/api/tab-predict/optimize` and review Original vs Optimized in the dock before adopting.
-- **Loopback-only privacy**: both host routes (`/api/tab-predict/predict` and `/api/tab-predict/optimize`) are strictly loopback-only and route exclusively through DSH's own `llm` service.
+  - Falls back to the session's current `agentDefaultModel` while intentionally **omitting `reasoningEffort`**.
+- **Minimal UI & safe keyboard handling**:
+  - **No loading spinner and no source badge**: the bar in `conversation.input.dock` appears quietly only when a suggestion is ready and the composer is empty.
+  - Single compact `Tab` toggle pill in `conversation.input.right` (persisted in `localStorage`).
+  - Safe `Tab` / `Esc` interception: only inside `[data-composer-card]`, skipped during IME composition (`isComposing` / `keyCode === 229`), when a popup `[role="listbox"]` is open, or for `/command` prefixes.
+  - Accepting via `Tab` (or click) only fills the editable composer draft — it never auto-sends.
+- **Loopback-only privacy**: the single host route (`POST /api/tab-predict/predict`) is strictly loopback-only and goes exclusively through DSH's own `llm` service.
 
 ## Install
 
