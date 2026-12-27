@@ -5,7 +5,7 @@ This package is intended for **community release** to npm and the
 conventions (see the `dshmarket` checker: `check.ts`, `compatibility.ts`,
 `verify.ts`).
 
-> **Status**: preparing `0.4.0` release — `@joe0001/dsh-tab-predict` (pivoted
+> **Status**: preparing `0.4.1` release — `@joe0001/dsh-tab-predict` (pivoted
 > from `@joe0001/dsh-prompt-optimizer@0.2.2`), repository `LHF198/dsh-tab-predict`.
 
 ## Before publishing

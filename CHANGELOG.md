@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/). See the
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-28
+
+### Changed
+
+- Extend DSH and dsh-llm compatibility to 0.4.x starting at 0.4.0-rc.1.
+
 ## [0.4.0] - 2026-12-24
 
 ### Changed
@@ -148,7 +154,8 @@ Initial release of the prompt-optimizer market package.
   `dsh.bundle`/`dsh.client` manifest, `README.md`, `MARKET.md`,
   Apache-2.0 `LICENSE`, `.gitignore`.
 
-[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.1
 [0.4.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.0
 [0.3.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.3.0
 [0.1.0]: https://github.com/LHF198/dsh-prompt-optimizer/releases/tag/v0.1.0

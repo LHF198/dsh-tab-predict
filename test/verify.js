@@ -110,6 +110,10 @@ function verifyPackage() {
   check("package:no-dependencies", noDeps, "package.json must not ship a `dependencies` block (core is peer-only)");
 
   const peer = pkg.peerDependencies || {};
+  const range = pkg.engines?.dsh;
+  check("package:dsh-range", range === peer["@deepseek-ai/dsh-llm"] &&
+    range?.split(" || ").includes(">=0.4.0-rc.1 <0.5.0-0"),
+    "DSH and dsh-llm must share the supported 0.4.x range starting at rc.1");
   const needPeer = ["@deepseek-ai/cordis", "@deepseek-ai/dsh-llm", "react"];
   const missingPeer = needPeer.filter((n) => !(n in peer));
   check("package:peerDeps", missingPeer.length === 0,

@@ -49,7 +49,7 @@ Enable the bundle in `cordis.patch.yml` (optional fast-model config shown below)
 
 ## Compatibility
 
-- `engines.dsh`: `>=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0` (verified locally on DSH `0.3.0-rc.4`)
+- `engines.dsh`: `>=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0` (manifest and bundled API checks on DSH Desktop `0.4.0-rc.1`)
 - `dsh.client.inject`: `@deepseek-ai/dsh-client-locale`, `@deepseek-ai/dsh-client-ui-slots`, `@deepseek-ai/dsh-client-ui-conversation`
 - `@deepseek-ai/*` and `react` are `peerDependencies` only — zero runtime `dependencies`.
 
