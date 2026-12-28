@@ -8,7 +8,7 @@ export interface PredictConfig {
   provider?: string;
   /** Dedicated fast model id for Tab prediction (optional; falls back to current default model). */
   model?: string;
-  /** Prediction request timeout in milliseconds (default: 12000). */
+  /** Host inference timeout in whole milliseconds (1–2147483647, default 12000). */
   timeoutMs?: number;
 }
 

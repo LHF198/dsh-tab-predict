@@ -7,6 +7,19 @@ adheres to [Semantic Versioning](https://semver.org/). See the
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-28
+
+### Fixed
+
+- Skip malformed suggestion objects and incomplete JSON instead of displaying them as drafts.
+- Limit Tab and Escape to the active composer editor and respect IME, modifiers and open listboxes.
+- Wait for a turn to finish after re-enabling prediction.
+- Honor the host timeout even above 12 seconds and cancel inference on client disconnect.
+
+### Tests
+
+- Exercise the loader bundle with simulated DSH slots and check timeout and disconnect behavior over loopback HTTP.
+
 ## [0.4.1] - 2026-12-28
 
 ### Changed
@@ -154,7 +167,8 @@ Initial release of the prompt-optimizer market package.
   `dsh.bundle`/`dsh.client` manifest, `README.md`, `MARKET.md`,
   Apache-2.0 `LICENSE`, `.gitignore`.
 
-[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.2
 [0.4.1]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.1
 [0.4.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.0
 [0.3.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.3.0

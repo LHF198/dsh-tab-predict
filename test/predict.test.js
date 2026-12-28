@@ -5,6 +5,8 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
 import { Readable } from 'node:stream'
 import { extractRecentContext, cleanPrediction } from '../lib/context.js'
 import { apply } from '../lib/index.js'
@@ -214,3 +216,56 @@ test('predict route returns ok:true,text:null for silent skip and falls back to 
   assert.equal(seenOpts.maxTokens, 160)
   assert.equal('reasoningEffort' in seenOpts, false)
 })
+
+test('malformed JSON never falls back to a literal draft', () => {
+  for (const text of [
+    '{"suggestion":"帮我继续', '{"wrong":"hi"}', '{"suggestion":42}',
+    '```json\n{"suggestion":"继续', '[{"suggestion":"继续"}]', '结果：{"suggestion":"继续',
+  ]) {
+    assert.equal(cleanPrediction(text), null)
+    assert.equal(cleanPrediction(text, { truncated: true }), null)
+  }
+})
+
+for (const disconnect of [false, true]) {
+  test(disconnect ? 'HTTP disconnect cancels inference' : 'host timeout responds before a stalled provider finishes',
+    { timeout: 5000 }, async t => {
+      let started, release
+      const ready = new Promise(resolve => { started = resolve })
+      const stalled = new Promise(resolve => { release = resolve })
+      const routes = mountHost({
+        sessions: { get: () => makeSession([
+          { data: { message: { role: 'user', content: [{ type: 'text', text: '继续' }] } } },
+        ]) },
+        llm: { async *stream({ signal }) {
+          started(signal)
+          await stalled
+          yield { type: 'text-delta', text: '过期建议' }
+        } },
+      }, { predict: { provider: 'test', model: 'test', timeoutMs: disconnect ? 30000 : 50 } })
+      const server = createServer(routes.get('/api/tab-predict/predict'))
+      t.after(() => {
+        release()
+        server.close()
+        server.closeAllConnections()
+      })
+      server.listen(0, '127.0.0.1')
+      await once(server, 'listening')
+      const client = new AbortController()
+      const response = fetch(`http://127.0.0.1:${server.address().port}/api/tab-predict/predict`, {
+        method: 'POST', body: JSON.stringify({ sessionId: 's1' }), signal: client.signal,
+      })
+      const signal = await ready
+      assert.equal(signal.aborted, false)
+      if (disconnect) {
+        const aborted = once(signal, 'abort')
+        client.abort()
+        await assert.rejects(response, { name: 'AbortError' })
+        await aborted
+        assert.equal(signal.reason.name, 'AbortError')
+      } else {
+        assert.equal((await (await response).json()).ok, false)
+        assert.equal(signal.reason.name, 'TimeoutError')
+      }
+    })
+}

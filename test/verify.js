@@ -12,7 +12,7 @@
  *   4. slot seats               — the two minimal seats are registered.
  *   5. CSS theme vars           — every `var(--x)` is a legal `--dsw-alias-*`
  *                                 token (checked against the runtime whitelist).
- *   6. state machine            — functional tick (setTick(t=>t+1)); 12s timeout
+ *   6. state machine            — functional tick (setTick(t=>t+1)); host timeout
  *                                 guard; per-session + generation guard; a
  *                                 cancellable/clearable marker for the request.
  *   7. hardened extras          — each seat's component is actually defined; the
@@ -196,10 +196,10 @@ function verifyStateMachine() {
   check("state:functional-tick", hasFunctionalTick && hasUsesState && !hasBareRedraw,
     "listen() must use a functional tick setTick(t=>t+1) to avoid setState bail-out");
 
-  const hasTimeoutConst = /PREDICT_TIMEOUT_MS\s*=\s*12000\b/.test(src);
+  const hasTimeoutConst = /DEFAULT_PREDICT_TIMEOUT_MS\s*=\s*12000\b/.test(read("lib/index.js")) && !src.includes("PREDICT_TIMEOUT_MS");
   const hasDelayTimer = /ctx\.timer\.timeout\s*\(/.test(src);
   check("state:predict-timeout", hasTimeoutConst && hasDelayTimer,
-    "PREDICT_TIMEOUT_MS=12000 and ctx.timer.timeout must be present");
+    "Only the host should set the 12s default timeout. Keep the client turn delay.");
 
   const hasGenCounter = /state\.request\b/.test(src);
   const hasStaleGuard = /\breqId\s*!==\s*state\.request\b/.test(src);
