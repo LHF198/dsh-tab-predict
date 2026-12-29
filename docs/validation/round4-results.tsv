@@ -1,0 +1,73 @@
+id	status	start_ms	first_event_ms	first_text_ms	total_ms	finish	hit	suggestion
+01	timeout	1			4003	aborted	0	
+02	suggestion	1	1950	2246	2304	stop	1	请给逐字稿标注说话人。
+03	suggestion	3	598	1042	1078	stop	1	现在目视检查一下清晰度。
+04	suggestion	1	618	917	952	stop	1	可以，开始画平面图吧。
+05	suggestion	2	2169	2468	2578	stop	1	根据已定位的跨月退款记录，生成调节表并标注差异原因。
+06	timeout	1			4003	aborted	0	
+07	suggestion	2	2019	2635	2641	stop	1	把每章末尾的练习题补上。
+08	timeout	2			4002	aborted	0	
+09	timeout	1			4003	aborted	0	
+10	suggestion	1	1946	2303	2329	stop	1	再做深色版
+11	suggestion	1	577	1268	1371	stop	1	把周五夜班那两个超时的人换掉，重新核对每个人的周工时都不超过40小时。
+12	suggestion	1	1825	2268	2305	stop	1	基于匿名化后的访谈，提炼核心观点。
+13	suggestion	1	561	1167	1202	stop	1	那就导出成 FLAC 吧。
+14	silent	1	553	1420	1472	max-tokens	0	
+15	suggestion	1	552	935	959	stop	1	接着算四分位距。
+16	suggestion	1	585	884	963	stop	1	修复恢复脚本中的路径处理问题，将相对路径正确解析为绝对路径。
+17	suggestion	2	612	1015	1061	stop	1	补充下周风险部分
+18	suggestion	1	1914	2265	2312	stop	1	检查一下 Tab 焦点顺序
+19	suggestion	2	1941	2420	2457	stop	1	把每个问题对应的条款号补上。
+20	suggestion	2	1943	2623	2647	stop	1	确认，从工具栏组件开始拆分。
+21	suggestion	2	1947	2273	2319	stop	1	接着给匹配词加高亮。
+22	suggestion	1	1923	2247	2271	stop	1	生成照片索引文件。
+23	suggestion	1	1964	2572	2595	stop	1	把内连接改成左连接，重新跑一遍报表验证行数是否补齐。
+24	suggestion	1	1956	2254	2306	stop	1	核对一下每个人物的动机是否成立。
+25	suggestion	7	589	1333	1385	stop	1	Flag the outliers in the normalized readings now.
+26	suggestion	2	580	1062	1097	stop	1	Verify the pagination and page breaks now.
+27	suggestion	5	650	991	1039	stop	1	Sort the glossary alphabetically.
+28	suggestion	2	599	1078	1157	stop	1	Make the width responsive on mobile only, keeping the 720px width on desktop.
+29	suggestion	2	1971	2696	2740	stop	1	Write the opening exercise now.
+30	suggestion	2	588	1221	1253	stop	1	Normalize them to the same loudness level.
+31	suggestion	2	1993	2506	2553	stop	1	Go ahead and update those links.
+32	suggestion	2	1963	2432	2486	stop	1	Measure memory use again now that thumbnails are disabled.
+33	suggestion	2	674	964	1021	stop	1	Assign each item to a bag and group the list by bag.
+34	suggestion	2	534	856	882	stop	1	Add rollback criteria to the checklist.
+35	suggestion	2	1947	2284	2362	stop	1	Convert the chart data to numbers before passing it to the renderer and verify the chart renders.
+36	timeout	3			4008	aborted	0	
+37	silent	2	1997	2570	2585	stop	1	
+38	silent	2	1937	2490	2512	stop	1	
+39	silent	1	1952	2360	2373	stop	1	
+40	local				1		1	
+41	local				2		1	
+42	local				1		1	
+43	silent	1	2037	2458	2481	stop	1	
+44	local				3		1	
+45	silent	2	2282	2742	2758	stop	1	
+46	local				4		1	
+47	silent	1	1947	2395	2409	stop	1	
+48	local				1		1	
+49	local				1		1	
+50	local				1		1	
+51	local				2		1	
+52	silent	2	1970	2399	2415	stop	1	
+53	silent	3	641	863	879	stop	1	
+54	silent	4	2033	2337	2375	stop	1	
+55	local				4		1	
+56	local				2		1	
+57	local				3		1	
+58	silent	2	1946	2296	2316	stop	1	
+59	local				4		1	
+60	timeout	2			4004	aborted	0	
+61	local				3		1	
+62	silent	1	1932	2248	2259	stop	1	
+63	local				2		1	
+64	local				2		1	
+65	local				1		1	
+66	local				1		1	
+67	suggestion	1	581	951	954	stop	1	现在导出同步日志。
+68	suggestion	2	584	995	1084	stop	1	请修复该清除画布的逻辑。
+69	suggestion	4	665	943	1002	stop	1	检查 /tmp/proof 里文件的大小。
+70	suggestion	3	585	1036	1045	stop	1	确认，开始实施
+71	suggestion	2	589	1545	1558	stop	1	Check the duration now.
+72	suggestion	3	2263	2543	2560	stop	1	Add email validation to the contact form.

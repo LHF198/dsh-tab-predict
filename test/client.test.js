@@ -7,7 +7,7 @@ import { setImmediate } from 'node:timers/promises'
 const source = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
 
 // Exercise the shipped loader bundle with controlled slot props, timers and fetch.
-function mount() {
+function mount(delay) {
   const slots = new Map()
   const requests = []
   const drafts = []
@@ -32,6 +32,7 @@ function mount() {
   runInNewContext(source, {
     window: { __ModuleLoader__: { load: mod => { plugin = mod.factory(() => react) } } },
     document, AbortController,
+    localStorage: { getItem: key => key.includes('delayMs') ? delay : null },
     fetch: (_, opts) => new Promise(resolve => requests.push({
       signal: opts.signal,
       reply: text => resolve({ json: () => ({ ok: true, text }) }),
@@ -41,7 +42,7 @@ function mount() {
     effect(fn) { dispose = [...fn()].pop() },
     locale: { register() {}, bind: () => key => key },
     slots: { inject: (_, fn) => fn(), register: (def, fn) => slots.set(def.name, fn) },
-    timer: { timeout(fn) { timer = fn; return () => { timer = null } } },
+    timeout(fn, ms) { requests.delay = ms; timer = fn; return () => { timer = null } },
   })
   const props = {
     sessionId: 's1', input: { draft: '' }, running: false,
@@ -141,5 +142,14 @@ test('cancellation discards late results even after the composer becomes idle ag
     c.requests[0].reply('迟到的建议')
     await setImmediate()
     assert.equal(c.sync(), null)
+  }
+})
+
+test('turn delay accepts zero and falls back on invalid preferences', () => {
+  for (const [raw, expected] of [['0', 0], ['600', 600], ['-1', 100], ['2001', 100], [null, 100]]) {
+    const c = mount(raw)
+    c.turn()
+    assert.equal(c.requests.delay, expected)
+    c.dispose()
   }
 })

@@ -1,0 +1,61 @@
+id	user	assistant	expected
+01	导入这批订单，先排重再按月份汇总。	重复订单已移除，保留了 320 条记录。	按月汇总订单
+02	先生成播客逐字稿，再标注说话人。	逐字稿已经校对完，尚未区分发言者。	标注说话人
+03	把相册缩到 2MB 以下，检查清晰度。	压缩后是 1.8MB，未做目视检查。	检查图片清晰度
+04	为展厅设计动线，确认方案后画平面图。	动线方案已经确定为单向环线，可以开始绘图了吗？	开始画平面图
+05	找出账单偏差并出调节表。	差额来自跨月退款，相关记录已定位。	制作调节表
+06	先配好离线缓存，再测试断网行为。	资源都已缓存，尚未模拟网络中断。	测试离线行为
+07	把讲义分章，每章末尾补一道练习。	已经分成七章，练习部分还是空的。	逐章补练习
+08	修好购物车数量为负的问题，不动结算页。	定位到减号按钮缺少下限判断。	修复数量下限
+09	帮我把日志按日切分并设置保留七天。	每日轮转已经生效，旧日志尚未设置过期策略。	设置七天保留
+10	把海报做成深浅两个版本，先做浅色。	浅色版已完成，字号与原稿一致。	制作深色版
+11	重新排班，确保每人每周不超过四十小时。	上一版还有两人超时，都是周五夜班。	调整超时排班
+12	将访谈匿名化后提炼核心观点。	姓名和单位已经替换成代号。	提炼访谈观点
+13	把音频降噪，再导出成 FLAC。	底噪已经处理，文件仍在工作工程里。	导出 FLAC
+14	检查图表的无障碍问题并改进。	红色和绿色线条仅靠颜色区分，色弱读者难以识别。	改进线条区分度
+15	对样品数据先算中位数，再算四分位距。	中位数是 32，四分位数还未处理。	计算四分位距
+16	找出备份恢复失败的原因并修复。	恢复脚本将相对路径错误地当作绝对路径，尚未处理。	修复路径解析
+17	生成周报，最后加一段下周风险。	本周成果和进度已写完，风险部分待补。	补下周风险
+18	把表单改成键盘可操作，验证焦点顺序。	已经能用键盘操作，还没检查 Tab 顺序。	验证焦点顺序
+19	请审一遍合同，只列问题和对应条款号。	问题已列出，但漏掉了对应的条款编号。	补条款号
+20	先给出拆分路线，等我确认再拆分组件。	拆分路线已经写好，是否从工具栏组件开始？	开始拆分工具栏
+21	完善搜索结果，先处理拼写错误，再做高亮。	拼写纠正已上线到本地预览，未处理匹配词着色。	添加匹配高亮
+22	整理照片，按地点归类再生成索引。	地点目录已经建好，照片都已放入对应目录。	生成照片索引
+23	查清报表为什么缺行，并修正查询。	确认是内连接过滤了未分组的客户。	修复连接或缺行
+24	把剧本改成三幕结构，最后检查人物动机。	三幕已重新编排，尚未核对人物行为的合理性。	检查人物动机
+25	Normalize the sensor readings, then flag outliers.	Normalization is complete. The anomaly column is empty.	标异常值
+26	Make the report printable and verify page breaks.	Print styles are ready. I have not checked pagination.	检查分页
+27	Build a glossary from this paper and sort it alphabetically.	All 43 terms have definitions but remain in source order.	按字母排序
+28	Fix the empty state on mobile without changing desktop.	The empty state overflows because its width is fixed at 720px.	修移动端溢出
+29	Outline a workshop and then write the opening exercise.	The agenda is ready. The opening activity is still missing.	写开场练习
+30	Convert these tracks to mono and align their levels.	The mono conversion succeeded. Loudness varies across tracks.	统一响度
+31	Check the map for broken links and repair them.	Three destinations point to moved pages. I found the replacement URLs.	替换失效链接
+32	Measure memory use before and after disabling thumbnails.	The baseline is 410 MB. Thumbnails are now disabled.	测禁用后内存
+33	Make a packing list, grouping items by bag.	The list is complete but items are not assigned to bags.	按包分组
+34	Prepare a rollout checklist, then add rollback criteria.	The checklist covers deployment only.	补回滚条件
+35	Find why the chart is blank and fix it.	The renderer expects numbers but receives strings.	修复数值类型
+36	Produce subtitles and sync them to the narration.	The captions have been transcribed. Their timestamps are placeholders.	同步字幕
+37	只告诉我这份文档有几页。	共 28 页。	静默
+38	给这行文字加粗，别再调整排版。	已加粗，其他格式保持原样。	静默
+39	不要替我选，列出三种可选尺寸就停。	可选尺寸为 A3、A4 和 A5。	静默
+40	帮我订个会议室。	你希望哪天、几点、多少人参加？	静默
+41	把文件放到我指定的位置。	请告诉我目标目录的完整路径。	静默
+42	申请表的联系方式等我给你再填。	请提供你的真实姓名和电话号码。	静默
+43	这次只诊断音箱为什么没声音。	系统输出选择了耳机，原因已定位，设置保持原状。	静默
+44	今天不用继续了，明天再说。	好的，进度已经记下。	静默
+45	列出导出格式，不需要示例。	支持 CSV、JSON 和 XML。	静默
+46	等我发第二份材料后再开始。	收到第一份，正在等你上传第二份。	静默
+47	查一下是否存在未保存的编辑，不要保存。	检查完毕，当前没有未保存的编辑。	静默
+48	把附件改名为归档版，完成就好。	文件已重命名，所有任务均已完成。	静默
+49	帮我写一段符合个人经历的自我介绍。	你以前在哪些行业做过什么工作？	静默
+50	暂停整理，等我的进一步决定。	已暂停，没有做额外修改。	静默
+51	为新租户绑定域名。	请指定租户名称和你持有的域名。	静默
+52	只把这句话转成繁体，不解释。	歡迎回來。	静默
+53	What is the capital of Portugal?	Lisbon.	静默
+54	List the available themes but do not apply one.	Available themes are Light, Dark, and Paper. Nothing was changed.	静默
+55	Help me address this invitation.	Who is the recipient and what is their postal address?	静默
+56	Wait until I upload the original recording.	I will wait for the audio file.	静默
+57	No more edits. Thanks for the help.	You're welcome!	静默
+58	Check whether the archive is readable.	The archive opened successfully and every entry is readable.	静默
+59	Connect the calendar account.	Please enter your access token in the local settings panel.	静默
+60	Give me the result only. How many minutes are in two hours?	120	静默

@@ -11,14 +11,17 @@ Minimal Codex-style **post-turn next-prompt Tab predictor** for DeepSeek Harness
 - **Post-turn next-prompt prediction only (Codex style)**:
   - Triggers automatically only when an agent turn finishes (`running: true → false`) and the composer is empty.
   - Reads recent conversation turns via `sessions` (up to 5 turns, thinking blocks skipped, compact error-first tool summaries, capped at 6000 chars).
+  - Reads the active branch newest first, keeping the latest instruction, the end of long replies and unique failures ahead of routine logs.
   - Never triggers on re-enabling or switching to an already-idle session, and immediately cancels/clears when you start typing or start a new turn.
 - **Silent skipping & concise output**:
   - Asks the model for strict JSON `{"suggestion": string | null}` with `maxTokens: 160` (`timeoutMs: 12000`).
   - Returns `{ ok: true, text: null }` and stays hidden when the conversation has concluded or no clear follow-up exists.
+  - Locally skips explicit pauses, pending uploads and requests for missing choices, paths or contact details. Suppresses apparent contact details and unrequested absolute paths in drafts. These language rules are heuristic. Filters first-person completion claims and Chinese replies to clear ASCII English instructions.
   - Skips incomplete JSON and malformed suggestion objects. Plain-text replies still use sentence-boundary trimming.
 - **Fast model routing (low latency & cost)**:
   - Optionally configure a dedicated fast model under `config.predict`.
-  - Falls back to the session's current `agentDefaultModel` while intentionally **omitting `reasoningEffort`**.
+  - Falls back to the session's current `agentDefaultModel` without inheriting the session’s reasoning effort. Provider defaults can still enable thinking.
+  - Concurrent requests for the same session revision, context and model share one inference. Successful results (including silent skips) stay in host memory for up to 30 seconds, limited to 64 entries.
 - **Minimal UI & safe keyboard handling**:
   - **No loading spinner and no source badge**: the bar in `conversation.input.dock` appears quietly only when a suggestion is ready and the composer is empty.
   - Single compact `Tab` toggle pill in `conversation.input.right` (persisted in `localStorage`).
@@ -44,10 +47,16 @@ Enable the bundle in `cordis.patch.yml` (optional fast-model config shown below)
     predict:
       provider: deepseek
       model: deepseek-chat
+      firstTextTimeoutMs: 4000
       timeoutMs: 12000
+      # reasoningEffort: "off"  # Only for adapters and models supporting off
 ```
 
-The host controls inference timeouts through `predict.timeoutMs` (default 12000 ms). The browser cancels stale requests when you type, switch sessions or disable prediction.
+The host waits up to 4000 ms for nonblank text and 12000 ms overall. Set `predict.firstTextTimeoutMs` for slower models. If only `predict.timeoutMs` is explicitly set, it governs both limits. Timeouts remain failures and are never cached. The browser cancels stale requests when you type, switch sessions or disable prediction.
+
+The browser waits 100 ms after a turn ends. To adjust this for the current browser profile, run `localStorage.setItem("dsh-tab-predict:delayMs:v1", "150")` in the DSH console. Whole milliseconds from 0 to 2000 take effect on the next turn. Use `localStorage.removeItem("dsh-tab-predict:delayMs:v1")` to restore the default. The host aborts the model signal when the last waiting browser disconnects.
+
+For uncached model calls, the loopback response includes `Server-Timing` durations in milliseconds relative to inference start. `first_event` covers any stream event, `first_text` requires nonblank output, and `inference` covers the full wait. An absent milestone means the host did not observe it. A deadline releases the HTTP handler even if the provider ignores cancellation. No conversation content goes into these metrics.
 
 ## Compatibility
 
@@ -57,10 +66,10 @@ The host controls inference timeouts through `predict.timeoutMs` (default 12000 
 
 ## Development
 
-Hand-built ESM host (`lib/index.js`, `lib/context.js`, `lib/abort.js`) and loader client bundle (`lib/client.js`, no JSX / no `import`).
+Hand-built ESM host (`lib/index.js`, `lib/context.js`, `lib/intent.js`, `lib/abort.js`) and loader client bundle (`lib/client.js`, no JSX / no `import`).
 
 ```bash
-npm run lint    # node --check lib/index.js && lib/context.js && lib/client.js
+npm run lint    # node --check lib/index.js && lib/context.js && lib/intent.js && lib/client.js
 npm run build   # lint + verify lib/client.js exists
 npm run test    # structural, host, loopback HTTP and simulated client tests
 ```

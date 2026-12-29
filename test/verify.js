@@ -197,7 +197,8 @@ function verifyStateMachine() {
     "listen() must use a functional tick setTick(t=>t+1) to avoid setState bail-out");
 
   const hasTimeoutConst = /DEFAULT_PREDICT_TIMEOUT_MS\s*=\s*12000\b/.test(read("lib/index.js")) && !src.includes("PREDICT_TIMEOUT_MS");
-  const hasDelayTimer = /ctx\.timer\.timeout\s*\(/.test(src);
+  const hasDelayTimer = /ctx\.(?:timeout|std\.timer\.timeout)\s*\(/.test(src) &&
+    /var inject = \["slots", "locale", "std:timer"\]/.test(src) && !/ctx\.timer\b/.test(src);
   check("state:predict-timeout", hasTimeoutConst && hasDelayTimer,
     "Only the host should set the 12s default timeout. Keep the client turn delay.");
 

@@ -8,8 +8,12 @@ export interface PredictConfig {
   provider?: string;
   /** Dedicated fast model id for Tab prediction (optional; falls back to current default model). */
   model?: string;
+  /** Opt out only on providers supporting the off effort level. */
+  reasoningEffort?: 'off';
   /** Host inference timeout in whole milliseconds (1–2147483647, default 12000). */
   timeoutMs?: number;
+  /** First nonblank text deadline in ms (4000, or explicit timeoutMs). */
+  firstTextTimeoutMs?: number;
 }
 
 export interface PluginConfig {
