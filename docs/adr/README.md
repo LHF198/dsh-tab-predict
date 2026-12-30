@@ -21,6 +21,7 @@ The project uses a lightweight ADR format (inspired by
 | [0003](./0003-shared-state-with-tick-render.md) | Shared module-level state with a React tick re-render |
 | [0004](./0004-community-release-via-npm-and-awesome-dsh-plugin.md) | Community release via npm + the awesome-dsh-plugin registry |
 | [0005](./0005-abort-controller-enhancement.md) | AbortController enhancement for request control |
+| [0006](./0006-session-predictions.md) | Scope predictions to a session and its latest reply |
 
 ## How to add an ADR
 
