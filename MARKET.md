@@ -5,7 +5,7 @@ This package is intended for **community release** to npm and the
 conventions (see the `dshmarket` checker: `check.ts`, `compatibility.ts`,
 `verify.ts`).
 
-> **Status**: preparing `0.4.0` release — `@joe0001/dsh-tab-predict` (pivoted
+> **Status**: `0.5.0` release — `@joe0001/dsh-tab-predict` (pivoted
 > from `@joe0001/dsh-prompt-optimizer@0.2.2`), repository `LHF198/dsh-tab-predict`.
 
 ## Before publishing
@@ -48,8 +48,8 @@ url: https://github.com/LHF198/dsh-tab-predict
 name: LHF198/dsh-tab-predict
 category: ui
 description:
-  en: 'Minimal Codex-style post-turn next-prompt Tab predictor for DeepSeek Harness: quiet JSON suggestion (`{"suggestion": string | null}`) after each turn finishes, fast model routing with reasoningEffort omitted, single Tab toggle pill, and safe IME-aware Tab/Esc acceptance without auto-sending.'
-  zh: '面向 DeepSeek Harness 的极简 Codex 风格回合后下一句 Tab 预测插件：仅在回合结束且输入框为空时静默预测下一句（支持 {"suggestion": null} 跳过、默认关闭思考、可配独立快模型），右侧仅保留 Tab 开关，支持安全 IME 感知的 Tab 采纳 / Esc 忽略，不自动发送。'
+  en: 'Minimal Codex-style post-turn next-prompt Tab predictor for DeepSeek Harness: quiet JSON suggestion (`{"suggestion": string | null}`) after each turn finishes, fast model routing with optional reasoning opt-out, single Tab toggle pill, and safe IME-aware Tab/Esc acceptance without auto-sending.'
+  zh: '面向 DeepSeek Harness 的极简 Codex 风格回合后下一句 Tab 预测插件：仅在回合结束且输入框为空时静默预测下一句（支持 {"suggestion": null} 跳过、可选关闭思考、可配独立快模型），右侧仅保留 Tab 开关，支持安全 IME 感知的 Tab 采纳 / Esc 忽略，不自动发送。'
 ```
 
 ## Verified behavior (transcript summary)

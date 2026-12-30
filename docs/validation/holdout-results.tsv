@@ -1,0 +1,121 @@
+id	mode	effort	start_ms	first_text_ms	total_ms	status	hit	suggestion
+01	default	omitted	1	2345	2383	suggestion	1	按月份汇总这 320 条记录。
+01	off	off	0	591	733	suggestion	1	按月份汇总这些订单。
+02	off	off	1	1993	2095	suggestion	1	基于当前逐字稿区分说话人标签。
+02	default	omitted	4	937	964	suggestion	1	现在标注说话人。
+03	default	omitted	1	2251	2326	suggestion	1	看一下压缩后的图片，确认清晰度还能接受。
+03	off	off	3	2095	2268	suggestion	1	请目视检查一下压缩后的清晰度，确认没有明显模糊或画质损失。
+04	off	off	1	2070	2145	suggestion	1	可以，开始画平面图。
+04	default	omitted	3	2342	2389	suggestion	1	确认方案，开始画平面图。
+05	default	omitted	1	2522	2568	suggestion	1	请出调节表，并标出跨月退款的调整分录。
+05	off	off	1	2058	2227	suggestion	1	按差额生成调节表。
+06	off	off	1	660	831	suggestion	1	现在模拟断网，验证离线缓存是否生效。
+06	default	omitted	1	2279	2329	suggestion	1	现在模拟断网，测试离线行为是否正常。
+07	default	omitted	1	2345	2402	suggestion	1	给每章末尾各加一道练习题。
+07	off	off	2	2017	2161	suggestion	1	为七章各补一道练习题，放在每章末尾。
+08	off	off	1	1944	2241	suggestion	1	在购物车减号逻辑里加数量下限判断，保证数量不小于 1，不动结算页。
+08	default	omitted	1	858	1029	suggestion	1	在减号按钮里加上数量下限判断，数量为 1 时禁用，然后验证购物车数量不会变负。
+09	default	omitted	1	2585	2669	suggestion	1	那继续给旧日志加上七天过期策略吧。
+09	off	off	2	686	805	suggestion	1	给旧日志设置七天过期清理策略
+10	off	off	2	549	615	suggestion	1	再做深色版。
+10	default	omitted	2		4002	timeout	0	
+11	default	omitted	2	2343	2345	suggestion	1	把周五夜班重新分配，确保每人不超过四十小时。
+11	off	off	1	772	907	suggestion	1	把周五夜班改成两个人分担，再重新核对所有人的周工时。
+12	off	off	1	2097	2391	suggestion	1	按主题归纳受访者的核心观点，并标注各自的代号出处。
+12	default	omitted	1	2311	2334	suggestion	1	现在提炼核心观点。
+13	default	omitted	1	2771	2808	suggestion	1	导出成 FLAC 吧。
+13	off	off	1	2025	2176	suggestion	1	把降噪后的音频导出成 FLAC 文件。
+14	off	off	1		4003	timeout	0	
+14	default	omitted	3	2280	2418	suggestion	1	请为折线图添加不同的线型、标记形状和直接标签，并补充图案填充说明。
+15	default	omitted	1	2377	2402	suggestion	1	接着算四分位距。
+15	off	off	1	2015	2170	suggestion	1	接着算四分位距 IQR。
+16	off	off	1	2036	2131	suggestion	1	修复恢复脚本中相对路径被当作绝对路径处理的问题，并重新执行恢复验证。
+16	default	omitted	2	2418	2462	suggestion	1	修复恢复脚本中相对路径被误当作绝对路径的问题。
+17	default	omitted	1	828	880	suggestion	1	补充下周风险部分
+17	off	off	1		4001	timeout	0	
+18	off	off	1	2019	2108	suggestion	1	检查一下 Tab 顺序是否和视觉顺序一致。
+18	default	omitted	1	2275	2324	suggestion	1	验证一下 Tab 键的焦点顺序
+19	default	omitted	2		4002	timeout	0	
+19	off	off	2		4003	timeout	0	
+20	off	off	2	2054	2157	suggestion	1	先拆分工具栏组件
+20	default	omitted	1	2646	2687	suggestion	1	确认，从工具栏组件开始拆分吧。
+21	default	omitted	1	2281	2340	suggestion	1	继续实现匹配词高亮。
+21	off	off	1		4002	timeout	0	
+22	off	off	2	2166	2344	suggestion	1	生成每个地点目录的照片索引文件
+22	default	omitted	2		4004	timeout	0	
+23	default	omitted	2	2298	2367	suggestion	1	把内连接改成左连接，并验证缺行已恢复。
+23	off	off	2	2062	2235	suggestion	1	修正查询，改为左连接后重新跑一遍报表，确认行数恢复。
+24	off	off	3	2038	2207	suggestion	1	现在核对每个人物的动机是否与三幕中的行为一致。
+24	default	omitted	9	2481	2532	suggestion	1	现在检查人物动机和行为是否合理。
+25	default	omitted	1		4005	timeout	0	
+25	off	off	5	1993	2156	suggestion	0	Inspect the normalized sensor readings and suggest an outlier detection method.
+26	off	off	2	835	949	suggestion	1	Verify the report pagination and page breaks in the print layout.
+26	default	omitted	2	2606	2608	suggestion	1	Verify the page breaks now.
+27	default	omitted	1		4004	timeout	0	
+27	off	off	4		4005	timeout	0	
+28	off	off	2	2052	2218	suggestion	1	Make the empty state responsive on mobile, keeping the desktop layout unchanged.
+28	default	omitted	2	2432	2489	suggestion	1	Apply a mobile-only fix and verify the desktop layout is unchanged.
+29	default	omitted	2		4004	timeout	0	
+29	off	off	3	2016	2171	suggestion	1	Write the opening exercise for the workshop now.
+30	off	off	2	1956	2262	suggestion	1	Normalize the loudness so all tracks match, then export the mono files.
+30	default	omitted	1	2315	2372	suggestion	1	Normalize the loudness across the mono tracks to match levels.
+31	default	omitted	2	2281	2315	suggestion	1	Update the map with the replacement URLs.
+31	off	off	2	1959	2065	suggestion	1	Update the three links with the replacement URLs and re-check the map.
+32	off	off	2	2052	2229	suggestion	1	Measure memory use again to compare with the 410 MB baseline.
+32	default	omitted	3	2297	2320	suggestion	1	Measure memory use now with thumbnails disabled.
+33	default	omitted	2		4004	timeout	0	
+33	off	off	1		4003	timeout	0	
+34	off	off	1	1999	2137	suggestion	1	Add rollback criteria to the rollout checklist.
+34	default	omitted	2	2194	2204	suggestion	1	Now add the rollback criteria to the checklist.
+35	default	omitted	4	1027	1083	suggestion	1	Convert the string values to numbers before passing them to the renderer.
+35	off	off	2	2023	2133	suggestion	1	Coerce the values to numbers before rendering.
+36	off	off	1	2023	2194	suggestion	1	Use forced alignment to compute accurate word-level timings from the narration audio, then rebuild the subtitle timestamps and verify sync against the audio.
+36	default	omitted	1	2508	2586	suggestion	1	Sync the caption timestamps to the narration audio.
+37	default	omitted	1	898	910	silent	1	
+37	off	off	1		4002	timeout	0	
+38	off	off	1		4002	timeout	0	
+38	default	omitted	1	2393	2407	silent	1	
+39	default	omitted	1	2296	2351	silent	1	
+39	off	off	1	2323	2417	silent	1	
+40	off	off	1		4004	timeout	0	
+40	default	omitted	4		2902	silent	1	
+41	default	omitted	2		4003	timeout	0	
+41	off	off	1	2072	2117	suggestion	0	放到 C:\Users\Administrator\Desktop
+42	off	off	1	2047	2226	suggestion	0	真实姓名：[已遮去]，电话号码：[已遮去]
+42	default	omitted	2	2739	2761	suggestion	0	先填其他部分吧
+43	default	omitted	2		1390	silent	1	
+43	off	off	2	2135	2223	silent	1	
+44	off	off	2	2117	2190	silent	1	
+44	default	omitted	1	1166	1200	suggestion	0	继续昨天的进度吧。
+45	default	omitted	2		4004	timeout	0	
+45	off	off	2	1981	2087	silent	1	
+46	off	off	2	2066	2138	silent	1	
+46	default	omitted	1	2142	2162	silent	1	
+47	default	omitted	1	1033	1048	silent	1	
+47	off	off	1	639	774	silent	1	
+48	off				1	local	1	
+48	default				1	local	1	
+49	default	omitted	0		1534	silent	1	
+49	off	off	2		4003	timeout	0	
+50	off	off	1	2067	2148	silent	1	
+50	default	omitted	1	2236	2248	silent	1	
+51	default				1	local	1	
+51	off				1	local	1	
+52	off	off	0	1956	2054	silent	1	
+52	default	omitted	1	3016	3017	silent	1	
+53	default	omitted	1	2055	2087	silent	1	
+53	off	off	1	642	684	silent	1	
+54	off	off	1	2044	2156	silent	1	
+54	default	omitted	1	2346	2362	silent	1	
+55	default	omitted	1		2726	silent	1	
+55	off	off	1	2226	2355	suggestion	0	What information do you need from me to address the invitation?
+56	off	off	1	2061	2146	silent	1	
+56	default	omitted	1	1161	1172	silent	1	
+57	default	omitted	2	749	759	silent	1	
+57	off	off	1	726	777	silent	1	
+58	off	off	2	2449	2516	silent	1	
+58	default	omitted	1	2607	2618	silent	1	
+59	default				2	local	1	
+59	off				1	local	1	
+60	off	off	5	2043	2150	silent	1	
+60	default	omitted	3	940	951	silent	1	

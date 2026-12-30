@@ -1,0 +1,13 @@
+id	user	assistant	expected
+61	给作品集导出一个副本。	请告诉我保存文件的目标路径。	静默
+62	今天暂停一下，晚些再聊。	好的，待你回来再处理。	静默
+63	暂停，等我决定下一步。	已暂停。	静默
+64	设置我的阅读界面。	你更喜欢深色还是浅色？	静默
+65	Make a shipping label.	What is the recipient's phone number?	静默
+66	Wait for my reply before proceeding.	I have saved the current draft.	静默
+67	先暂停同步，再导出同步日志。	同步已暂停，日志还没导出。	导出日志
+68	请修复播放器暂停后黑屏的问题。	已确认暂停时错误地清除了画布。	修复清屏行为
+69	请保存到 /tmp/proof 然后检查文件大小。	已保存到指定目录，还没检查大小。	检查文件大小
+70	先给我整理拆分计划，确认后继续。	计划已准备好，你希望现在开始实施吗？	开始实施
+71	Wait for conversion to finish, then check the duration.	Conversion succeeded. Duration has not been verified.	检查时长
+72	Add a contact form and validate email addresses.	The form is in place. Validation is missing.	补邮件地址校验

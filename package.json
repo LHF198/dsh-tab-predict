@@ -1,7 +1,7 @@
 {
   "name": "@joe0001/dsh-tab-predict",
-  "version": "0.4.0",
-  "description": "Minimal Codex-style post-turn next-prompt Tab predictor for DSH (silent JSON suggestion, fast model routing, zero typing noise). 面向 DSH 的极简 Codex 风格回合后下一句 Tab 预测插件（低侵入静默展示、支持跳过、默认关闭思考、可配独立快模型）。",
+  "version": "0.5.0",
+  "description": "Minimal Codex-style post-turn next-prompt Tab predictor for DSH (silent JSON suggestion, fast model routing, zero typing noise). 面向 DSH 的极简 Codex 风格回合后下一句 Tab 预测插件（低侵入静默展示、支持跳过、可选关闭思考、可配独立快模型）。",
   "author": "",
   "repository": {
     "type": "git",
@@ -57,18 +57,18 @@
     "ui"
   ],
   "scripts": {
-    "lint": "node --check lib/index.js && node --check lib/context.js && node --check lib/client.js",
-    "build": "node --check lib/index.js && node --check lib/context.js && node --check lib/client.js && node -e \"if(!require('fs').existsSync('lib/client.js'))process.exit(1)\"",
-    "test": "node test/verify.js && node --test test/abort.test.js test/predict.test.js"
+    "lint": "node --check lib/index.js && node --check lib/context.js && node --check lib/intent.js && node --check lib/client.js",
+    "build": "node --check lib/index.js && node --check lib/context.js && node --check lib/intent.js && node --check lib/client.js && node -e \"if(!require('fs').existsSync('lib/client.js'))process.exit(1)\"",
+    "test": "node test/verify.js && node --test test/abort.test.js test/predict.test.js test/client.test.js"
   },
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0"
+    "dsh": ">=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-llm": ">=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.1.1-rc.2 <0.2.0-0 || >=0.2.0-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0",
     "react": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {

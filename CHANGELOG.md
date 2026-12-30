@@ -7,6 +7,45 @@ adheres to [Semantic Versioning](https://semver.org/). See the
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
+### Changed
+
+- Suppress suggestions while paused or awaiting user input. Check generated contact details and file destinations.
+- Expose stream milestones via Server-Timing and release stalled request handlers at the deadline.
+
+- Skip explicit endings and missing private inputs locally, improve plan and language guidance, and reject unsupported completion claims.
+- Bound the wait for initial text to 4 seconds by default while preserving explicit legacy timeouts.
+
+- Read recent turns backwards and prioritize the latest instruction, assistant conclusion and distinct tool failures.
+- Ask the predictor to skip completed tasks and avoid inventing permissions or preferences.
+- Reduce the default post-turn delay from 250 to 100 ms and allow per-browser adjustment.
+- Share pending inference, reuse successful results for 30 seconds and cancel when the last listener disconnects.
+- Support explicit `predict.reasoningEffort: "off"` on compatible models.
+
+### Fixed
+
+- Migrate the browser half to DSH 0.4's `std:timer` service and `ctx.timeout()`, restoring the Tab toggle and prediction bar on DSH 0.4.x.
+
+## [0.4.2] - 2026-12-28
+
+### Fixed
+
+- Skip malformed suggestion objects and incomplete JSON instead of displaying them as drafts.
+- Limit Tab and Escape to the active composer editor and respect IME, modifiers and open listboxes.
+- Wait for a turn to finish after re-enabling prediction.
+- Honor the host timeout even above 12 seconds and cancel inference on client disconnect.
+
+### Tests
+
+- Exercise the loader bundle with simulated DSH slots and check timeout and disconnect behavior over loopback HTTP.
+
+## [0.4.1] - 2026-12-28
+
+### Changed
+
+- Extend DSH and dsh-llm compatibility to 0.4.x starting at 0.4.0-rc.1.
+
 ## [0.4.0] - 2026-12-24
 
 ### Changed
@@ -148,7 +187,10 @@ Initial release of the prompt-optimizer market package.
   `dsh.bundle`/`dsh.client` manifest, `README.md`, `MARKET.md`,
   Apache-2.0 `LICENSE`, `.gitignore`.
 
-[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/LHF198/dsh-tab-predict/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.5.0
+[0.4.2]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.2
+[0.4.1]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.1
 [0.4.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.4.0
 [0.3.0]: https://github.com/LHF198/dsh-tab-predict/releases/tag/v0.3.0
 [0.1.0]: https://github.com/LHF198/dsh-prompt-optimizer/releases/tag/v0.1.0
