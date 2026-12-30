@@ -7,6 +7,14 @@ adheres to [Semantic Versioning](https://semver.org/). See the
 
 ## [Unreleased]
 
+### 0.5.1
+
+- Restore suggestions by session and assistant sequence, complete in-flight predictions in the background and catch up on missed replies after 500 ms.
+- Keep up to 50 sessions, expire inactive suggestions after 10 minutes and allow one re-entry retry on failure. Respect dismissal, acceptance, draft text and silent results.
+- Discard unverified suggestions on session exit and retry failed predictions only after returning to the session.
+- Exclude DSH runtime reminders from user intent, guard against stale replies and clean up subscriptions, requests and timers on unload.
+- Support both Cordis timer service names. Improve URL and Unicode path handling and add opt-in request diagnostics.
+
 ## [0.5.0] - 2026-12-29
 
 ### Changed

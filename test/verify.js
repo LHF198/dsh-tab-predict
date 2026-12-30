@@ -198,17 +198,17 @@ function verifyStateMachine() {
 
   const hasTimeoutConst = /DEFAULT_PREDICT_TIMEOUT_MS\s*=\s*12000\b/.test(read("lib/index.js")) && !src.includes("PREDICT_TIMEOUT_MS");
   const hasDelayTimer = /ctx\.(?:timeout|std\.timer\.timeout)\s*\(/.test(src) &&
-    /var inject = \["slots", "locale", "std:timer"\]/.test(src) && !/ctx\.timer\b/.test(src);
+    /ctx\.inject\(\["std:timer"\]/.test(src) && /ctx\.inject\(\["timer"\]/.test(src) && !/ctx\.timer\b/.test(src);
   check("state:predict-timeout", hasTimeoutConst && hasDelayTimer,
     "Only the host should set the 12s default timeout. Keep the client turn delay.");
 
   const hasGenCounter = /state\.request\b/.test(src);
   const hasStaleGuard = /\breqId\s*!==\s*state\.request\b/.test(src);
-  const hasSessionReset = /\bsid\s*!==\s*state\.sessionId\b/.test(src);
+  const hasSessionReset = /\bsid\s*!==\s*active\.sessionId\b/.test(src);
   check("state:generation-guard", hasGenCounter && hasStaleGuard,
     "requests must carry a generation counter and drop late responses (state.request + reqId !== state.request)");
   check("state:session-reset", hasSessionReset,
-    "switching sessions must reset transient state (detect sid !== state.sessionId in syncFrom)");
+    "switching sessions must reset transient state (detect sid !== active.sessionId in syncFrom)");
 
   const hasClearables = /state\.delayDisposer\b/.test(src) &&
     /function\s+clearDelay\s*\(/.test(src) &&
@@ -266,10 +266,10 @@ function verifyAbort() {
       "lib/index.js must import lib/abort.js, set opts.signal, and cap PREDICT_MAX_TOKENS = 160");
   }
 
-  if (/new AbortController\b/.test(clientSrc) && /reqOpts\.signal\s*=/.test(clientSrc) && /function abortCtrl\b/.test(clientSrc)) {
+  if (/new AbortController\b/.test(clientSrc) && /signal:\s*state\.controller\.signal/.test(clientSrc) && /function abortCtrl\b/.test(clientSrc)) {
     ok("abort:client-inline");
   } else {
-    fail("abort:client-inline", "lib/client.js must inline AbortController, wire reqOpts.signal, and define abortCtrl()");
+    fail("abort:client-inline", "lib/client.js must inline AbortController, wire state.controller.signal, and define abortCtrl()");
   }
 
   try {

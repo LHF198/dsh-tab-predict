@@ -9,10 +9,12 @@ Minimal Codex-style **post-turn next-prompt Tab predictor** for DeepSeek Harness
 ## Features
 
 - **Post-turn next-prompt prediction only (Codex style)**:
-  - Triggers automatically only when an agent turn finishes (`running: true → false`) and the composer is empty.
+  - **Live**: predicts on completion in visited sessions with an empty draft, including off-screen sessions while DSH keeps their binding active.
+  - **Restore**: returning to the same assistant reply immediately reuses a ready suggestion when its sequence can be verified. Without a reply sequence, re-entry can start catch-up instead. The browser keeps up to 50 sessions in memory. Inactive suggestion text expires after 10 minutes.
+  - **Catch-up**: opening an eligible idle session can request a missing prediction after 500 ms, including existing conversations. Switching away before that delay cancels the scheduled catch-up. A failed request gets at most one retry after re-entry, when the session is ready.
   - Reads recent conversation turns via `sessions` (up to 5 turns, thinking blocks skipped, compact error-first tool summaries, capped at 6000 chars).
   - Reads the active branch newest first, keeping the latest instruction, the end of long replies and unique failures ahead of routine logs.
-  - Never triggers on re-enabling or switching to an already-idle session, and immediately cancels/clears when you start typing or start a new turn.
+  - Tab, Esc and silent results suppress further requests for that turn until the next reply, session eviction or client reload. No draft is auto-sent. See [ADR 0006](docs/adr/0006-session-predictions.md).
 - **Silent skipping & concise output**:
   - Asks the model for strict JSON `{"suggestion": string | null}` with `maxTokens: 160` (`timeoutMs: 12000`).
   - Returns `{ ok: true, text: null }` and stays hidden when the conversation has concluded or no clear follow-up exists.
@@ -52,11 +54,13 @@ Enable the bundle in `cordis.patch.yml` (optional fast-model config shown below)
       # reasoningEffort: "off"  # Only for adapters and models supporting off
 ```
 
-The host waits up to 4000 ms for nonblank text and 12000 ms overall. Set `predict.firstTextTimeoutMs` for slower models. If only `predict.timeoutMs` is explicitly set, it governs both limits. Timeouts remain failures and are never cached. The browser cancels stale requests when you type, switch sessions or disable prediction.
+The host waits up to 4000 ms for nonblank text and 12000 ms overall. Set `predict.firstTextTimeoutMs` for slower models. If only `predict.timeoutMs` is explicitly set, it governs both limits. Timeouts remain failures and are never cached. Typing, a new turn or disabling prediction clears stale work. Changing sessions allows an existing request to finish for its original session. Background and catch-up calls can incur model usage.
 
 The browser waits 100 ms after a turn ends. To adjust this for the current browser profile, run `localStorage.setItem("dsh-tab-predict:delayMs:v1", "150")` in the DSH console. Whole milliseconds from 0 to 2000 take effect on the next turn. Use `localStorage.removeItem("dsh-tab-predict:delayMs:v1")` to restore the default. The host aborts the model signal when the last waiting browser disconnects.
 
 For uncached model calls, the loopback response includes `Server-Timing` durations in milliseconds relative to inference start. `first_event` covers any stream event, `first_text` requires nonblank output, and `inference` covers the full wait. An absent milestone means the host did not observe it. A deadline releases the HTTP handler even if the provider ignores cancellation. No conversation content goes into these metrics.
+
+To diagnose a missing suggestion, set `localStorage.setItem("dsh-tab-predict:debug:v1", "1")` in the DSH console. Look for `[dsh-tab-predict]` events such as `live`, `catch_up`, `restore`, `retry`, `local-skip`, `filtered`, `silent`, `token-limit` and `timeout`. This opt-in trace omits session IDs and message content. Remove the key to turn it off.
 
 ## Compatibility
 

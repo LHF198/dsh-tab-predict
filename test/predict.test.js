@@ -460,3 +460,61 @@ test('timing distinguishes a non-text event from usable text without logging con
   assert.match(timing, /^inference;dur=\d+, first_event;dur=\d+$/)
   assert.deepEqual(res.json(), { ok: true, text: null })
 })
+
+test('native DSH reminders are not recent instructions, and mismatched assistant IDs skip inference', async () => {
+  const events = [
+    { type: 'user/message', data: { role: 'user', source: { kind: 'user' }, content: '先设计方案' } },
+    ...['runtime-context', 'skill-catalog', 'time-context'].map(kind => ({
+      type: 'user/message', data: { role: 'user', source: { kind }, content: 'Internal system reminder' },
+    })),
+    { type: 'assistant/message', data: { message: { role: 'assistant', content: '已完成方案。' } } },
+  ].map((event, seq) => ({ ...event, seq }))
+  let calls = 0
+  const handler = mountHost({
+    sessions: { get: () => makeSession(events) },
+    llm: { async *stream(opts) {
+      calls++
+      const prompt = opts.messages[0].content[0].text
+      assert.match(prompt, /先设计方案/)
+      assert.doesNotMatch(prompt, /reminder/)
+      yield { type: 'text-delta', text: '{"suggestion":"开始实施。"}' }
+    } },
+  }, { predict: { provider: 'p', model: 'm' } }).get('/api/tab-predict/predict')
+  for (const assistantSeq of [3, 4]) {
+    const res = mockRes()
+    await handler(mockReq('POST', { sessionId: 's', assistantSeq }), res)
+    assert.equal(res.json().ok, assistantSeq === 4)
+    if (assistantSeq === 4) assert.equal(res.json().text, '开始实施。')
+  }
+  assert.equal(calls, 1)
+})
+
+test('URLs and API routes survive filtering, unprovided Unicode destinations do not', async () => {
+  for (const [suggestion, allowed] of [
+    ['请检查 https://example.com/docs', true], ['继续分析 /api/users', true],
+    ['请运行 /help', true], ['保存到 /临时/报告', false], ['导出到 /api/users', false],
+  ]) {
+    const body = await predictTurn('检查接口', '接口文档已准备好。', async function* () {
+      yield { type: 'text-delta', text: JSON.stringify({ suggestion }) }
+    })
+    assert.equal(body.text, allowed ? suggestion : null)
+  }
+})
+
+test('unloading the host aborts a stalled stream and removes the route', async () => {
+  let handler, dispose, signal, start
+  const ready = new Promise(resolve => { start = resolve })
+  const ctx = makeCtx({
+    webServer: { register(def) { handler = def.handler; return () => { handler = null } } },
+    sessions: { get: () => makeSession([{ data: { role: 'user', content: 'test' } }]) },
+    llm: { async *stream(opts) { signal = opts.signal; start(); await new Promise(() => {}) } },
+  })
+  ctx.effect = fn => { dispose = fn() }
+  apply(ctx, { predict: { provider: 'p', model: 'm' } })
+  const request = handler(mockReq('POST', { sessionId: 'x' }), mockRes())
+  await ready
+  dispose()
+  await request
+  assert.equal(handler, null)
+  assert.equal(signal.aborted, true)
+})
